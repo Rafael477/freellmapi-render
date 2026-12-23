@@ -1,0 +1,39 @@
+# RafaeelDev — FreeLLMAPI no Render (plano gratuito)
+# Blueprint: Render Dashboard > New > Blueprint > conectar este repositório.
+# Nenhum segredo neste arquivo. A semente da chave é gerada pelo Render.
+services:
+  - type: web
+    name: rafaeeldev-freellm
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: virginia
+    healthCheckPath: /api/ping
+    envVars:
+      # Render injeta PORT automaticamente; o app escuta nela (padrão 10000).
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # Atrás do proxy HTTPS do Render (1 salto).
+      - key: TRUST_PROXY
+        value: "1"
+      # Permite o RafaeelDev IA (Vercel) chamar a API pelo navegador (CORS).
+      - key: DASHBOARD_ORIGINS
+        value: https://rafaeeldev-ia.vercel.app
+      # Semente secreta gerada uma vez pelo Render. O entrypoint deriva dela
+      # a ENCRYPTION_KEY de 64 caracteres hex que o FreeLLMAPI exige.
+      # NÃO troque este valor depois de cadastrar chaves: trocá-lo torna as
+      # chaves salvas ilegíveis.
+      - key: ENCRYPTION_SEED
+        generateValue: true
+      # Backup externo do banco (opcional, preencher depois no Dashboard >
+      # Environment). Sem isso, no plano free o disco é efêmero: redeploy ou
+      # spin-down longo pode resetar conta/chaves. Ver GUIA-RENDER.md.
+      # - key: FREEAPI_DB_BACKUP_URL
+      #   sync: false
+      # - key: FREEAPI_DB_BACKUP_TOKEN
+      #   sync: false
+      # - key: FREEAPI_DB_BACKUP_INTERVAL_MS
+      #   value: "300000"
